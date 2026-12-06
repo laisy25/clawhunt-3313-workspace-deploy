@@ -105,7 +105,10 @@ function containerLogs(name) {
 
 function entryAsset(html) {
   const m = /<script[^>]*type="module"[^>]*src="([^"]+\.js)"/.exec(html);
-  return m ? m[1] : null;
+  if (!m) return null;
+  const src = m[1];
+  // 产物用相对路径（./assets/...），这里统一成站内绝对路径，拼 URL 时不会出现 /./assets
+  return src.startsWith('/') ? src : `/${src.replace(/^\.\//, '')}`;
 }
 
 async function main() {
