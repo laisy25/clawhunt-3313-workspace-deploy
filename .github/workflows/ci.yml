@@ -97,20 +97,27 @@ jobs:
       - name: 端到端测试（构建产物 / SPA 回退 / config.js 引导）
         run: |
           set -euo pipefail
-          # 预览服务的输出单独落文件：不能让后台进程占着管道，否则 tee 等不到 EOF、步骤会挂住
-          npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          # 预览服务的输出单独落文件：不能让后台进程占着管道，否则 tee 等不到 EOF、步骤会挂住。
+          # 显式 --host 127.0.0.1：默认监听 localhost 在 runner 上可能只绑 ::1，curl 127.0.0.1 会 connection refused。
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &
           preview_pid=$!
           cleanup() {
             kill "$preview_pid" 2>/dev/null || true
             pkill -f "vite preview" 2>/dev/null || true
           }
           trap cleanup EXIT
-          for _ in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:4173/ >/dev/null 2>&1 && break
+          ready=0
+          for _ in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null 2>&1; then ready=1; break; fi
             sleep 0.5
           done
+          if [ "$ready" != "1" ]; then
+            echo "预览服务未就绪，日志如下："
+            cat /tmp/preview.log || true
+            exit 1
+          fi
           {
-            echo '$ npx vite preview --port 4173'
+            echo '$ npx vite preview --host 127.0.0.1 --port 4173'
             echo '$ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/'
             curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4173/
             echo '$ curl -sS http://127.0.0.1:4173/config.js | grep -c __APP_CONFIG__'
