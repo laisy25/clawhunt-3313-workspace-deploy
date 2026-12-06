@@ -1,53 +1,6 @@
 # CI 上构建产物的端到端检查（SPA 回退 / config.js 引导 / 静态资源）
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47602944708
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
 
-﻿2026-12-06T03:23:15.6118032Z ##[group]Run set -euo pipefail
-^[[36;1mset -euo pipefail^[[0m
-^[[36;1m# 预览服务的输出单独落文件：不能让后台进程占着管道，否则 tee 等不到 EOF、步骤会挂住。^[[0m
-^[[36;1m# 显式 --host 127.0.0.1：默认监听 localhost 在 runner 上可能只绑 ::1，curl 127.0.0.1 会 connection refused。^[[0m
-^[[36;1mnpx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &^[[0m
-^[[36;1mpreview_pid=$!^[[0m
-^[[36;1mcleanup() {^[[0m
-^[[36;1m  kill "$preview_pid" 2>/dev/null || true^[[0m
-^[[36;1m  pkill -f "vite preview" 2>/dev/null || true^[[0m
-^[[36;1m}^[[0m
-^[[36;1mtrap cleanup EXIT^[[0m
-^[[36;1mready=0^[[0m
-^[[36;1mfor _ in $(seq 1 90); do^[[0m
-^[[36;1m  if curl -fsS http://127.0.0.1:4173/ >/dev/null 2>&1; then ready=1; break; fi^[[0m
-^[[36;1m  sleep 0.5^[[0m
-^[[36;1mdone^[[0m
-^[[36;1mif [ "$ready" != "1" ]; then^[[0m
-^[[36;1m  echo "预览服务未就绪，日志如下："^[[0m
-^[[36;1m  cat /tmp/preview.log || true^[[0m
-^[[36;1m  exit 1^[[0m
-^[[36;1mfi^[[0m
-^[[36;1m{^[[0m
-^[[36;1m  echo '$ npx vite preview --host 127.0.0.1 --port 4173'^[[0m
-^[[36;1m  echo '$ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/'^[[0m
-^[[36;1m  curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4173/^[[0m
-^[[36;1m  echo '$ curl -sS http://127.0.0.1:4173/config.js | grep -c __APP_CONFIG__'^[[0m
-^[[36;1m  curl -fsS http://127.0.0.1:4173/config.js | grep -c '__APP_CONFIG__'^[[0m
-^[[36;1m  echo '$ curl -sS http://127.0.0.1:4173/workbench/orders/2026-12 | grep -c id="root"'^[[0m
-^[[36;1m  curl -fsS http://127.0.0.1:4173/workbench/orders/2026-12 | grep -c 'id="root"'^[[0m
-^[[36;1m  asset="$(grep -o '/assets/[^"]*\.js' dist/index.html | head -n1)"^[[0m
-^[[36;1m  echo "asset=$asset"^[[0m
-^[[36;1m  echo '$ curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:4173$asset"'^[[0m
-^[[36;1m  curl -sS -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:4173$asset"^[[0m
-^[[36;1m} 2>&1 | tee evidence/e2e-preview.txt^[[0m
-^[[36;1mcleanup^[[0m
-^[[36;1mecho '--- preview log ---'^[[0m
-^[[36;1mtail -n 5 /tmp/preview.log || true^[[0m
-shell: /usr/bin/bash -e {0}
-env:
-  IMAGE_NAME: member-space-workbench
-  IMAGE_TAG: ci
-  NODE_VERSION: 20
-  NPM_CONFIG_FUND: false
-  NPM_CONFIG_AUDIT: false
-  APP_VERSION: 0.9.3
-  BUILD_TIME: 2026-12-06T03:23:07Z
-  APP_COMMIT: 541326eb8633
 $ npx vite preview --host 127.0.0.1 --port 4173
 $ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/
 200
@@ -55,8 +8,8 @@ $ curl -sS http://127.0.0.1:4173/config.js | grep -c __APP_CONFIG__
 1
 $ curl -sS http://127.0.0.1:4173/workbench/orders/2026-12 | grep -c id="root"
 1
-asset=/assets/index-Z0-fjm1c.js
+asset=/assets/index-C_8OQOlG.js
 $ curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:4173$asset"
 200
 --- preview log ---
-  ^[[32m➜^[[39m  ^[[1mLocal^[[22m:   ^[[36mhttp://127.0.0.1:^[[1m4173^[[22m/^[[39m
+  ➜  Local:   http://127.0.0.1:4173/

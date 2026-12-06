@@ -1,20 +1,9 @@
 # CI 上执行的 pytest（ubuntu-latest，真实 bash）
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47602944708
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
 
-﻿2026-12-06T03:23:08.7074957Z ##[group]Run set -euo pipefail
-^[[36;1mset -euo pipefail^[[0m
-^[[36;1mpython3 -m pip install --quiet --disable-pip-version-check pytest^[[0m
-^[[36;1mpython3 -m pytest -v | tee evidence/tests-ci.txt^[[0m
-shell: /usr/bin/bash -e {0}
-env:
-  IMAGE_NAME: member-space-workbench
-  IMAGE_TAG: ci
-  NODE_VERSION: 20
-  NPM_CONFIG_FUND: false
-  NPM_CONFIG_AUDIT: false
-  APP_VERSION: 0.9.3
-  BUILD_TIME: 2026-12-06T03:23:07Z
-  APP_COMMIT: 541326eb8633
+set -euo pipefail
+python3 -m pip install --quiet --disable-pip-version-check pytest
+python3 -m pytest -v | tee evidence/tests-ci.txt
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
 cachedir: .pytest_cache
@@ -138,4 +127,4 @@ tests/test_repo_layout.py::test_placeholder_config_matches_runtime_keys PASSED [
 tests/test_repo_layout.py::test_readme_documents_every_env_var PASSED    [ 98%]
 tests/test_repo_layout.py::test_readme_has_acceptance_mapping PASSED     [ 99%]
 tests/test_repo_layout.py::test_no_customer_names_or_real_data PASSED    [100%]
-============================= 115 passed in 2.75s ==============================
+============================= 115 passed in 2.11s ==============================

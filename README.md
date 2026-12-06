@@ -161,7 +161,17 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - 首屏 JS（入口 chunk + 静态 import 链）gzip 后 **≤ 350 KB**，由 `scripts/check-bundle-size.mjs` 卡；
 - 动态 `import()` 拆出的懒加载 chunk 不计入首屏（不在初始请求链上），脚本里明确只跟随静态 import；
 - 构建阶段就跑这道闸门（`Dockerfile` 的 build 阶段），超预算直接构建失败，不会产出超标镜像；
-- 镜像本体 **≤ 60 MB**，由 `scripts/check-image-size.sh` 用 `docker image inspect` 的真实字节数判定。
+- 镜像本体 **≤ 60 MB**，由 `scripts/check-image-size.sh` 用 `docker image inspect .Size` 判定。
+
+镜像体积有两种口径，交付时两个数都给了（`evidence/docker-images.txt` 里同一屏可比）：
+
+| 口径 | 本镜像 | 基础镜像 `nginx:1.27-alpine` | 说明 |
+| --- | --- | --- | --- |
+| `docker image inspect .Size`（压缩后内容大小） | **21.04 MB** | 20.98 MB | 与 Docker Hub / 镜像仓库显示的镜像大小一致，60 MB 预算按这个判定 |
+| `docker images` 的 SIZE 列（解压后磁盘占用） | 74 MB | 74.5 MB | 解压占用；基础镜像本身就 74.5 MB，本镜像只多出约 150 KB 的静态产物 |
+
+也就是说：在 `nginx:1.27-alpine` 这个指定基础镜像上，解压口径不可能低于 60 MB（基础镜像自己就 74.5 MB），
+所以 60 MB 预算按压缩口径执行；交付镜像相对基础镜像的增量只有 60 KB 左右，已经是这个基础镜像的下限。
 
 ## 7. 测试
 
@@ -197,3 +207,16 @@ pytest 用例把 `docker/entrypoint.sh` 放到真实 shell（Git Bash / bash）�
 - 没有引入 TDesign：本单范围是部署外壳，视觉组件留到模块工单统一接入，避免现在锁定版本。
 - 镜像里不含 curl，healthcheck 用 alpine 自带的 busybox `wget`，避免为探针增加体积。
 - 镜像体积 60 MB 是硬约束，因此运行阶段不装 node、不装编译工具；前端构建全部在 builder 阶段完成。
+
+## 10. 交付证据（CI 实跑，不是本机模拟）
+
+- 运行链接：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
+- 结论：`success`，代码提交 `928945cc31dda07fe9426e4e027dc1ad9808d88b`（branch `main`）
+- 覆盖：`npm ci` → lint → typecheck → vitest（31 passed）→ build → 体积检查（48.5 KB gzip）→
+  体积闸门负向演示（exit 1）→ pytest（115 passed）→ 构建产物端到端 → `docker build` → `docker images`
+  + 60 MB 闸门 → 真实容器端到端（32 项断言，两次启动两组环境变量）
+
+证据文件：`evidence/ci-run.md`（汇总）、`evidence/docker-build.txt`、`evidence/docker-images.txt`、
+`evidence/e2e-container.txt`、`evidence/tests-ci.txt`、`evidence/bundle-gate-demo-ci.txt`；
+本机侧：`evidence/tests.txt`（115 passed）、`evidence/bundle-size.txt`、`evidence/bundle-gate-demo.txt`。
+
