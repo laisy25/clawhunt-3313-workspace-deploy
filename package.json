@@ -1,0 +1,35 @@
+{
+  "name": "member-space-workbench",
+  "version": "0.9.3",
+  "private": true,
+  "description": "会员空间平台 · 工作台外壳（私有化部署：多阶段镜像、运行时配置注入、体积闸门）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "gate:bundle": "node scripts/check-bundle-size.mjs",
+    "gate:image": "sh scripts/check-image-size.sh",
+    "e2e": "node scripts/e2e-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "typescript": "~5.6.3",
+    "typescript-eslint": "^8.19.1",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8",
+    "yaml": "^2.9.1"
+  }
+}

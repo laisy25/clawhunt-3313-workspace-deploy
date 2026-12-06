@@ -1,0 +1,14 @@
+$ node scripts/check-bundle-size.mjs --dist dist --budget-kb 350
+
+首屏 JS 体积检查 · C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3313\dist
+
+  文件                              原始       gzip
+  assets/vendor-BdZgHC1P.js         138.3 KB    44.3 KB
+  assets/index-CvOjRPlk.js            9.0 KB     4.2 KB
+
+  合计：147.3 KB 原始 / 48.5 KB gzip
+  预算：350 KB gzip
+
+✓ 通过：48.5 KB gzip ≤ 350.0 KB
+
+exit code: 0

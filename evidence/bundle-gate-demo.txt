@@ -1,0 +1,18 @@
+# 验收 5 演示：首屏 JS 超预算时体积检查脚本必须非零退出
+
+# 构造一个约 900 KB gzip 的假首屏（随机内容 base64，几乎不可压缩）
+$ mkdir -p bundle-demo-augr8hgd/assets && head -c 900000 /dev/urandom | base64 > bundle-demo-augr8hgd/assets/main.js
+$ node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350
+
+首屏 JS 体积检查 · C:\Users\36315\AppData\Local\Temp\bundle-demo-augr8hgd
+
+  文件                              原始       gzip
+  assets/main.js                   1171.9 KB   882.7 KB
+
+  合计：1171.9 KB 原始 / 882.7 KB gzip
+  预算：350 KB gzip
+
+✗ 首屏 JS 体积超预算：882.7 KB > 350.0 KB（超出 532.7 KB）
+  下一步：拆分路由级 chunk、检查是否误引入大依赖（图表/日程/富文本编辑器），或复核 manualChunks。
+
+exit code: 1（期望 1）

@@ -1,0 +1,156 @@
+name: ci
+
+# 通用 YAML：不依赖任何商业 CI 的专有语法，npm 脚本是唯一入口。
+# 顺序：安装 → lint → typecheck → 单元测试 → 构建 → 体积检查 → 端到端测试 → 镜像构建 → 镜像级验收
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: member-space-workbench
+  IMAGE_TAG: ci
+  NODE_VERSION: '20'
+  NPM_CONFIG_FUND: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-ship:
+    name: 工作台外壳流水线
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: lint
+        run: npm run lint
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 构建（注入版本号与构建时间）
+        env:
+          APP_VERSION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          APP_COMMIT="${GITHUB_SHA::12}"
+          export APP_VERSION BUILD_TIME APP_COMMIT
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "BUILD_TIME=$BUILD_TIME" >> "$GITHUB_ENV"
+          echo "APP_COMMIT=$APP_COMMIT" >> "$GITHUB_ENV"
+          npm run build
+
+      - name: 体积检查（首屏 JS gzip ≤ 350 KB）
+        run: |
+          set -euo pipefail
+          node scripts/check-bundle-size.mjs --dist dist --budget-kb 350 | tee evidence/bundle-size.txt
+
+      - name: 体积闸门负向演示（超预算必须以非零状态退出）
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/assets"
+          printf 'window.__BIG__ = 1;\n' > "$tmp/assets/main.js"
+          head -c 900000 /dev/urandom | base64 >> "$tmp/assets/main.js"
+          printf '<!doctype html><html><body><script type="module" src="/assets/main.js"></script></body></html>\n' > "$tmp/index.html"
+          {
+            echo '$ node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350'
+            set +e
+            node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350
+            code=$?
+            set -e
+            echo "exit code = $code"
+            test "$code" -eq 1
+          } 2>&1 | tee evidence/bundle-gate-demo.txt
+
+      - name: 部署验收测试（pytest）
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pytest
+          python3 -m pytest -v | tee evidence/tests-ci.txt
+
+      - name: 端到端测试（构建产物 / SPA 回退 / config.js 引导）
+        run: |
+          set -euo pipefail
+          {
+            echo '$ npx vite preview --port 4173'
+            npx vite preview --port 4173 --strictPort &
+            preview_pid=$!
+            trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+            for _ in $(seq 1 60); do
+              curl -fsS http://127.0.0.1:4173/ >/dev/null 2>&1 && break
+              sleep 0.5
+            done
+            echo '$ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/'
+            curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4173/
+            echo '$ curl -sS http://127.0.0.1:4173/config.js | grep __APP_CONFIG__'
+            curl -fsS http://127.0.0.1:4173/config.js | grep -c '__APP_CONFIG__'
+            echo '$ curl -sS http://127.0.0.1:4173/workbench/orders/2026-12 | grep id="root"'
+            curl -fsS http://127.0.0.1:4173/workbench/orders/2026-12 | grep -c 'id="root"'
+            asset="$(grep -o '/assets/[^"]*\.js' dist/index.html | head -n1)"
+            echo "asset=$asset"
+            echo '$ curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:4173$asset"'
+            curl -sS -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:4173$asset"
+            kill "$preview_pid"
+          } 2>&1 | tee evidence/e2e-preview.txt
+
+      - name: 镜像构建
+        run: |
+          set -euo pipefail
+          docker build \
+            --build-arg APP_VERSION="$APP_VERSION" \
+            --build-arg BUILD_TIME="$BUILD_TIME" \
+            --build-arg APP_COMMIT="$APP_COMMIT" \
+            --tag "${IMAGE_NAME}:${IMAGE_TAG}" \
+            . 2>&1 | tee evidence/docker-build.txt
+
+      - name: 镜像体积（docker images）
+        run: |
+          set -euo pipefail
+          echo '$ docker images'
+          docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}' | tee evidence/docker-images.txt
+          echo ''
+          echo '$ sh scripts/check-image-size.sh'
+          sh scripts/check-image-size.sh "${IMAGE_NAME}:${IMAGE_TAG}" 60 | tee -a evidence/docker-images.txt
+
+      - name: 容器端到端验收（config.js / 响应头 / 白名单 / 反代）
+        run: |
+          set -euo pipefail
+          node scripts/e2e-smoke.mjs --image "${IMAGE_NAME}:${IMAGE_TAG}" --port-base 18080 \
+            2>&1 | tee evidence/e2e-container.txt
+
+      - name: 保存证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ github.run_id }}
+          path: |
+            evidence/
+            dist/index.html
+          retention-days: 14
+          if-no-files-found: warn

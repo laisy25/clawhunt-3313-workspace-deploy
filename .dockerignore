@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.git
+.github
+evidence
+tests
+*.md
+!README.md
+.vscode
+.idea
+tmp

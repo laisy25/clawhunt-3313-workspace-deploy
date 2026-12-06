@@ -1,0 +1,21 @@
+$ npm test   # vitest run
+
+
+> member-space-workbench@0.9.3 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/36315/Documents/deepseek-harness/default-workspace/deliveries/clawhunt-3313
+
+ ✓ src/__tests__/build-info.test.ts (5 tests) 3ms
+ ✓ src/__tests__/runtime-config.test.ts (12 tests) 5ms
+ ✓ src/__tests__/idle-modules.test.ts (9 tests) 7ms
+ ✓ src/__tests__/ci-workflow.test.ts (5 tests) 25ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  11:12:41
+   Duration  1.09s (transform 171ms, setup 0ms, collect 432ms, tests 40ms, environment 1ms, prepare 1.11s)
+
+
+exit code: 0
