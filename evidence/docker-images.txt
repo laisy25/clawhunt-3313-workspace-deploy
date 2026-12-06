@@ -1,0 +1,33 @@
+# 验收 1：docker images 输出与 60 MB 体积闸门
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47602944708
+
+﻿2026-12-06T03:23:31.5870922Z ##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+^[[36;1mecho '$ docker images'^[[0m
+^[[36;1mdocker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}' | tee evidence/docker-images.txt^[[0m
+^[[36;1mecho ''^[[0m
+^[[36;1mecho '$ sh scripts/check-image-size.sh'^[[0m
+^[[36;1msh scripts/check-image-size.sh "${IMAGE_NAME}:${IMAGE_TAG}" 60 | tee -a evidence/docker-images.txt^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  IMAGE_NAME: member-space-workbench
+  IMAGE_TAG: ci
+  NODE_VERSION: 20
+  NPM_CONFIG_FUND: false
+  NPM_CONFIG_AUDIT: false
+  APP_VERSION: 0.9.3
+  BUILD_TIME: 2026-12-06T03:23:07Z
+  APP_COMMIT: 541326eb8633
+$ docker images
+REPOSITORY                                   TAG       IMAGE ID       SIZE
+member-space-workbench                       ci        f43144541064   74MB
+ghcr.io/github/gh-aw-firewall/squid          latest    ccc189ace632   85.1MB
+ghcr.io/github/gh-aw-firewall/agent          latest    fef2443688fc   1.47GB
+ghcr.io/github/gh-aw-firewall/api-proxy      latest    3293e5813a4e   532MB
+ghcr.io/github/gh-aw-mcpg                    latest    3f6567e6db31   270MB
+ghcr.io/dependabot/dependabot-updater-core   latest    b2d988a0d270   1.27GB
+ghcr.io/github/github-mcp-server             latest    f8ee4dedc7d5   73MB
+$ sh scripts/check-image-size.sh
+member-space-workbench:ci 体积：21.04 MB（21043497 字节）
+上限：60 MB
+✓ 镜像在体积预算内

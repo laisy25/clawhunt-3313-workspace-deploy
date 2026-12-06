@@ -149,8 +149,16 @@ jobs:
           echo '$ docker images'
           docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}' | tee evidence/docker-images.txt
           echo ''
+          echo '$ docker image inspect --format "{{.Size}}" member-space-workbench:ci'
+          docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" --format '{{.Size}}' | tee -a evidence/docker-images.txt
+          echo ''
           echo '$ sh scripts/check-image-size.sh'
           sh scripts/check-image-size.sh "${IMAGE_NAME}:${IMAGE_TAG}" 60 | tee -a evidence/docker-images.txt
+          echo ''
+          echo '# 对照：基础镜像本身的体积（解释 docker images 的 SIZE 口径）'
+          docker pull -q nginx:1.27-alpine >/dev/null
+          docker images nginx --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}' | tee -a evidence/docker-images.txt
+          docker image inspect nginx:1.27-alpine --format 'nginx base .Size = {{.Size}}' | tee -a evidence/docker-images.txt
 
       - name: 容器端到端验收（config.js / 响应头 / 白名单 / 反代）
         run: |

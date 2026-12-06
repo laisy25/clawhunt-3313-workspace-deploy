@@ -1,0 +1,23 @@
+# CI 上真实产物的体积检查
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47602944708
+
+﻿2026-12-06T03:23:08.5342726Z ##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+^[[36;1mnode scripts/check-bundle-size.mjs --dist dist --budget-kb 350 | tee evidence/bundle-size.txt^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  IMAGE_NAME: member-space-workbench
+  IMAGE_TAG: ci
+  NODE_VERSION: 20
+  NPM_CONFIG_FUND: false
+  NPM_CONFIG_AUDIT: false
+  APP_VERSION: 0.9.3
+  BUILD_TIME: 2026-12-06T03:23:07Z
+  APP_COMMIT: 541326eb8633
+首屏 JS 体积检查 · /home/runner/work/clawhunt-3313-workspace-deploy/clawhunt-3313-workspace-deploy/dist
+  文件                              原始       gzip
+  assets/vendor-BdZgHC1P.js         138.3 KB    44.3 KB
+  assets/index-Z0-fjm1c.js            9.0 KB     4.2 KB
+  合计：147.3 KB 原始 / 48.5 KB gzip
+  预算：350 KB gzip
+✓ 通过：48.5 KB gzip ≤ 350.0 KB

@@ -1,0 +1,38 @@
+# CI 上的负向演示（验收 5）
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47602944708
+
+﻿2026-12-06T03:23:08.5981652Z ##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+^[[36;1mtmp="$(mktemp -d)"^[[0m
+^[[36;1mmkdir -p "$tmp/assets"^[[0m
+^[[36;1mprintf 'window.__BIG__ = 1;\n' > "$tmp/assets/main.js"^[[0m
+^[[36;1mhead -c 900000 /dev/urandom | base64 >> "$tmp/assets/main.js"^[[0m
+^[[36;1mprintf '<!doctype html><html><body><script type="module" src="/assets/main.js"></script></body></html>\n' > "$tmp/index.html"^[[0m
+^[[36;1m{^[[0m
+^[[36;1m  echo '$ node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350'^[[0m
+^[[36;1m  set +e^[[0m
+^[[36;1m  node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350^[[0m
+^[[36;1m  code=$?^[[0m
+^[[36;1m  set -e^[[0m
+^[[36;1m  echo "exit code = $code"^[[0m
+^[[36;1m  test "$code" -eq 1^[[0m
+^[[36;1m} 2>&1 | tee evidence/bundle-gate-demo.txt^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  IMAGE_NAME: member-space-workbench
+  IMAGE_TAG: ci
+  NODE_VERSION: 20
+  NPM_CONFIG_FUND: false
+  NPM_CONFIG_AUDIT: false
+  APP_VERSION: 0.9.3
+  BUILD_TIME: 2026-12-06T03:23:07Z
+  APP_COMMIT: 541326eb8633
+$ node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350
+首屏 JS 体积检查 · /tmp/tmp.tRKnEQsXHN
+  文件                              原始       gzip
+  assets/main.js                   1187.3 KB   898.3 KB
+  合计：1187.3 KB 原始 / 898.3 KB gzip
+  预算：350 KB gzip
+✗ 首屏 JS 体积超预算：898.3 KB > 350.0 KB（超出 548.3 KB）
+  下一步：拆分路由级 chunk、检查是否误引入大依赖（图表/日程/富文本编辑器），或复核 manualChunks。
+exit code = 1
