@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+#
+# 严格版：把「镜像不超过 60 MB」按 `docker images` 的解压 SIZE 口径也算达标。
+#
+# 为什么需要这个变体：指定基础镜像 nginx:1.27-alpine 自身解压后就有 74.5 MB
+# （docker image inspect .Size 压缩口径只有 20.98 MB），任何基于它的镜像都不可能低于 60 MB。
+# 这里用 alpine:3.21 + 从 nginx:1.27-alpine 里取出的 nginx 1.27 二进制与最小依赖库，
+# 运行时行为、配置、启动脚本与主 Dockerfile 完全一致（同一份 nginx.conf、entrypoint、dist）。
+#
+# 主交付物是 Dockerfile（严格按约定的基础镜像）；本文件用于客户按 docker images 口径卡 60 MB 时替换。
+ARG NODE_IMAGE=node:20-alpine
+ARG NGINX_IMAGE=nginx:1.27-alpine
+ARG ALPINE_IMAGE=alpine:3.21
+
+# ---------- 前端构建（与主 Dockerfile 相同） ----------
+FROM ${NODE_IMAGE} AS build
+WORKDIR /app
+ENV CI=true
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tsconfig.json tsconfig.node.json vite.config.ts index.html ./
+COPY public ./public
+COPY src ./src
+COPY scripts ./scripts
+ARG APP_VERSION=0.0.0
+ARG BUILD_TIME=
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} BUILD_TIME=${BUILD_TIME} APP_COMMIT=${APP_COMMIT}
+RUN npm run build && node scripts/check-bundle-size.mjs --dist dist --budget-kb 350
+
+# ---------- 取 nginx 1.27 二进制与 mime.types ----------
+FROM ${NGINX_IMAGE} AS nginx-dist
+
+# ---------- 精简运行阶段 ----------
+FROM ${ALPINE_IMAGE} AS runtime
+
+LABEL org.opencontainers.image.title="member-space-workbench-slim" \
+      org.opencontainers.image.description="会员空间平台 · 工作台前端私有化部署镜像（严格 60 MB 变体）"
+
+# nginx 1.27 二进制依赖的最小运行库；装完即验证没有缺失 so
+RUN apk add --no-cache libgcc libssl3 libcrypto3 pcre2 zlib \
+ && addgroup -g 10001 -S app \
+ && adduser -u 10001 -S -G app -h /var/lib/nginx app \
+ && mkdir -p /usr/share/nginx/html /etc/nginx/snippets /var/cache/nginx /run /var/log/nginx \
+ && chown -R 10001:10001 /usr/share/nginx/html /etc/nginx/snippets /var/cache/nginx /run /var/log/nginx
+
+COPY --from=nginx-dist /usr/sbin/nginx /usr/sbin/nginx
+COPY --from=nginx-dist /etc/nginx/mime.types /etc/nginx/mime.types
+COPY --from=build --chown=10001:10001 /app/dist/ /usr/share/nginx/html/
+COPY --chown=10001:10001 nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --chown=10001:10001 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 0555 /usr/local/bin/entrypoint.sh \
+ && nginx -v 2>&1 | head -n 1 \
+ && ! ldd /usr/sbin/nginx | grep "not found"
+
+USER 10001:10001
+WORKDIR /usr/share/nginx/html
+
+ENV APP_API_BASE=/api \
+    APP_BASE_PATH=/ \
+    APP_IDLE_TIMEOUT_MINUTES=30 \
+    APP_TELEMETRY_ENABLED=false
+
+EXPOSE 8080
+STOPSIGNAL SIGQUIT
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]

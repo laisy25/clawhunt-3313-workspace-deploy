@@ -22,6 +22,7 @@ REQUIRED_STEPS = [
     "镜像构建",
     "镜像体积（docker images）",
     "容器端到端验收（config.js / 响应头 / 白名单 / 反代）",
+    "精简变体（严格按 docker images 口径 < 60 MB）",
 ]
 
 

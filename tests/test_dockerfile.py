@@ -87,3 +87,23 @@ def test_dockerignore_keeps_context_small():
     ignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
     for entry in ("node_modules", "dist", "tests", "evidence"):
         assert entry in ignore
+
+
+SLIM = REPO / "Dockerfile.slim"
+
+
+def test_slim_variant_keeps_same_runtime_assets():
+    """严格 60 MB 变体：alpine 基础 + nginx 1.27 二进制，但 nginx.conf / entrypoint / dist 与主线一致。"""
+    text = SLIM.read_text(encoding="utf-8")
+    assert "FROM ${ALPINE_IMAGE} AS runtime" in text
+    assert "COPY --from=nginx-dist /usr/sbin/nginx /usr/sbin/nginx" in text
+    assert "nginx/nginx.conf" in text and "docker/entrypoint.sh" in text
+    assert "USER 10001:10001" in text
+    runtime = text.split("FROM ${ALPINE_IMAGE}", 1)[1]
+    assert "npm ci" not in runtime
+
+
+def test_slim_variant_fails_fast_on_missing_shared_libs():
+    text = SLIM.read_text(encoding="utf-8")
+    assert "ldd /usr/sbin/nginx" in text
+    assert '"not found"' in text
