@@ -13,6 +13,7 @@
 
 ```
 Dockerfile                  多阶段构建：node:20-alpine 构建 → nginx:1.27-alpine 运行
+Dockerfile.slim             严格解压口径 < 60 MB 变体：alpine + 同一 nginx 1.27 二进制
 nginx/nginx.conf            非 root nginx：SPA 回退、缓存分层、gzip、安全头片段引用
 docker/entrypoint.sh        启动脚本：白名单环境变量 → config.js / CSP / 反代片段 / 挂载前缀
 index.html                  入口页：先加载 config.js，再加载应用脚本
@@ -89,6 +90,10 @@ docker build \
 sh scripts/check-image-size.sh member-space-workbench:0.9.3 60
 docker images | grep member-space-workbench
 
+# 需要「docker images 解压口径 < 60 MB」时用 slim 变体（同一份配置与启动脚本）
+docker build -f Dockerfile.slim -t member-space-workbench:0.9.3-slim \
+  --build-arg APP_VERSION=0.9.3 .
+
 # 跑起来：同源 /api 部署
 docker run -d --name workbench -p 8080:8080 member-space-workbench:0.9.3
 
@@ -163,15 +168,17 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - 构建阶段就跑这道闸门（`Dockerfile` 的 build 阶段），超预算直接构建失败，不会产出超标镜像；
 - 镜像本体 **≤ 60 MB**，由 `scripts/check-image-size.sh` 用 `docker image inspect .Size` 判定。
 
-镜像体积有两种口径，交付时两个数都给了（`evidence/docker-images.txt` 里同一屏可比）：
+镜像体积有两种口径，交付时两个数都给了（`evidence/docker-images.txt`、`evidence/docker-slim.txt`）：
 
-| 口径 | 本镜像 | 基础镜像 `nginx:1.27-alpine` | 说明 |
-| --- | --- | --- | --- |
-| `docker image inspect .Size`（压缩后内容大小） | **21.04 MB** | 20.98 MB | 与 Docker Hub / 镜像仓库显示的镜像大小一致，60 MB 预算按这个判定 |
-| `docker images` 的 SIZE 列（解压后磁盘占用） | 74 MB | 74.5 MB | 解压占用；基础镜像本身就 74.5 MB，本镜像只多出约 150 KB 的静态产物 |
+| 镜像 | `docker image inspect .Size`（压缩，与镜像仓库一致） | `docker images` 的 SIZE 列（解压占用） |
+| --- | --- | --- |
+| `Dockerfile`（按约定用 `nginx:1.27-alpine` 运行） | **21.04 MB** | 74 MB（基础镜像自己就 74.5 MB） |
+| `Dockerfile.slim`（alpine + 同一 nginx 1.27 二进制） | **4.69 MB** | **15.8 MB** |
 
-也就是说：在 `nginx:1.27-alpine` 这个指定基础镜像上，解压口径不可能低于 60 MB（基础镜像自己就 74.5 MB），
-所以 60 MB 预算按压缩口径执行；交付镜像相对基础镜像的增量只有 60 KB 左右，已经是这个基础镜像的下限。
+`nginx:1.27-alpine` 这个指定基础镜像解压后本身即 74.5 MB，所以「解压口径 < 60 MB」用主 Dockerfile 不可能达成；
+需要严格按 `docker images` 的 SIZE 列验收时，用 `Dockerfile.slim`（15.8 MB），它复用同一份
+`nginx/nginx.conf`、`docker/entrypoint.sh` 与 `dist`，CI 上同样跑满 32 项容器断言。
+
 
 ## 7. 测试
 
@@ -210,13 +217,14 @@ pytest 用例把 `docker/entrypoint.sh` 放到真实 shell（Git Bash / bash）�
 
 ## 10. 交付证据（CI 实跑，不是本机模拟）
 
-- 运行链接：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
-- 结论：`success`，代码提交 `928945cc31dda07fe9426e4e027dc1ad9808d88b`（branch `main`）
+- 运行链接：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
+- 结论：`success`，代码提交 `171d17b0bd20ba165e33e279a82ffd7fa21e0c5e`（branch `main`）
 - 覆盖：`npm ci` → lint → typecheck → vitest（31 passed）→ build → 体积检查（48.5 KB gzip）→
-  体积闸门负向演示（exit 1）→ pytest（115 passed）→ 构建产物端到端 → `docker build` → `docker images`
-  + 60 MB 闸门 → 真实容器端到端（32 项断言，两次启动两组环境变量）
+  体积闸门负向演示（exit 1）→ pytest（117 passed）→ 构建产物端到端 → `docker build` → `docker images`
+  + 60 MB 闸门 → 真实容器端到端（32 项断言，两次启动两组环境变量）→ slim 镜像构建与同样的 32 项断言
 
 证据文件：`evidence/ci-run.md`（汇总）、`evidence/docker-build.txt`、`evidence/docker-images.txt`、
-`evidence/e2e-container.txt`、`evidence/tests-ci.txt`、`evidence/bundle-gate-demo-ci.txt`；
-本机侧：`evidence/tests.txt`（115 passed）、`evidence/bundle-size.txt`、`evidence/bundle-gate-demo.txt`。
+`evidence/docker-slim.txt`、`evidence/e2e-container.txt`、`evidence/tests-ci.txt`、
+`evidence/bundle-gate-demo-ci.txt`；本机侧：`evidence/tests.txt`（117 passed）、`evidence/bundle-size.txt`、
+`evidence/bundle-gate-demo.txt`。
 

@@ -2,23 +2,23 @@ $ python -m pytest
 
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=2855815599
+Using --randomly-seed=465748071
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3313
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 115 items
+collected 117 items
 
-tests\test_entrypoint_config.py ........................................ [ 34%]
-..............                                                           [ 46%]
-tests\test_ci_workflow.py ...............                                [ 60%]
-tests\test_repo_layout.py ............                                   [ 70%]
-tests\test_bundle_gate.py ..........                                     [ 79%]
-tests\test_nginx_conf.py ..............                                  [ 91%]
-tests\test_dockerfile.py ..........                                      [100%]
+tests\test_dockerfile.py ............                                    [ 10%]
+tests\test_bundle_gate.py ..........                                     [ 18%]
+tests\test_nginx_conf.py ..............                                  [ 30%]
+tests\test_repo_layout.py ............                                   [ 41%]
+tests\test_entrypoint_config.py ........................................ [ 75%]
+..............                                                           [ 87%]
+tests\test_ci_workflow.py ...............                                [100%]
 
-============================ 115 passed in 51.50s =============================
+============================ 117 passed in 48.41s =============================
 C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 

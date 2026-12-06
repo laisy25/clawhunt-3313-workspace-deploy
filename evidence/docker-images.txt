@@ -1,15 +1,15 @@
-# 验收 1：docker images 输出、体积闸门与基础镜像对照
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
+# 验收 1：docker images 输出、体积闸门与基础镜像对照（主镜像）
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
 #
-# 口径说明（重要）：
-#   docker images 的 SIZE 列是解压后的磁盘占用；docker image inspect .Size 是压缩后的内容大小，
-#   与 Docker Hub / 镜像仓库显示的镜像大小是同一口径。同一台 runner 上 nginx:1.27-alpine
-#   基础镜像本身解压后就是 74.5 MB，因此 60 MB 预算按压缩口径判定，脚本用的是 inspect .Size。
-#   本镜像 21.04 MB 压缩，比基础镜像只多 60 KB。
+# 口径说明：
+#   docker images 的 SIZE 列是解压后占用；docker image inspect .Size 是压缩后的内容大小，
+#   与 Docker Hub / 镜像仓库显示的镜像大小同口径。同一台 runner 上 nginx:1.27-alpine
+#   基础镜像解压后即 74.5 MB，因此主线镜像的 60 MB 预算按压缩口径（21.04 MB）判定；
+#   若验收必须看 docker images 的 SIZE 列，用 Dockerfile.slim（见 evidence/docker-slim.txt，15.8 MB）。
 
 $ docker images
 REPOSITORY                                   TAG       IMAGE ID       SIZE
-member-space-workbench                       ci        6f79bd6acd48   74MB
+member-space-workbench                       ci        ee12047cc5fa   74MB
 ghcr.io/github/gh-aw-firewall/squid          latest    ccc189ace632   85.1MB
 ghcr.io/github/gh-aw-firewall/agent          latest    fef2443688fc   1.47GB
 ghcr.io/github/gh-aw-firewall/api-proxy      latest    3293e5813a4e   532MB
@@ -17,9 +17,9 @@ ghcr.io/github/gh-aw-mcpg                    latest    3f6567e6db31   270MB
 ghcr.io/dependabot/dependabot-updater-core   latest    b2d988a0d270   1.27GB
 ghcr.io/github/github-mcp-server             latest    f8ee4dedc7d5   73MB
 $ docker image inspect --format "{{.Size}}" member-space-workbench:ci
-21043508
+21043529
 $ sh scripts/check-image-size.sh
-member-space-workbench:ci 体积：21.04 MB（21043508 字节）
+member-space-workbench:ci 体积：21.04 MB（21043529 字节）
 上限：60 MB
 ✓ 镜像在体积预算内
 # 对照：基础镜像本身的体积（解释 docker images 的 SIZE 口径）

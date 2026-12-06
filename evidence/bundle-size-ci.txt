@@ -1,12 +1,11 @@
 # CI 上真实产物的体积检查
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
 
-set -euo pipefail
 node scripts/check-bundle-size.mjs --dist dist --budget-kb 350 | tee evidence/bundle-size.txt
 首屏 JS 体积检查 · /home/runner/work/clawhunt-3313-workspace-deploy/clawhunt-3313-workspace-deploy/dist
   文件                              原始       gzip
   assets/vendor-BdZgHC1P.js         138.3 KB    44.3 KB
-  assets/index-C_8OQOlG.js            9.0 KB     4.2 KB
+  assets/index-9SKfy520.js            9.0 KB     4.2 KB
   合计：147.3 KB 原始 / 48.5 KB gzip
   预算：350 KB gzip
 ✓ 通过：48.5 KB gzip ≤ 350.0 KB

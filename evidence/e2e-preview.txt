@@ -1,5 +1,5 @@
 # CI 上构建产物的端到端检查（SPA 回退 / config.js 引导 / 静态资源）
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
 
 $ npx vite preview --host 127.0.0.1 --port 4173
 $ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:4173/
@@ -8,7 +8,7 @@ $ curl -sS http://127.0.0.1:4173/config.js | grep -c __APP_CONFIG__
 1
 $ curl -sS http://127.0.0.1:4173/workbench/orders/2026-12 | grep -c id="root"
 1
-asset=/assets/index-C_8OQOlG.js
+asset=/assets/index-9SKfy520.js
 $ curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:4173$asset"
 200
 --- preview log ---

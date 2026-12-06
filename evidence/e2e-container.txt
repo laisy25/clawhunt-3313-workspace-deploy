@@ -1,6 +1,6 @@
-# 验收 2/3/4：真实容器上跑出来的 curl 与断言
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
-# 镜像：member-space-workbench:ci（commit 928945cc31dd）
+# 验收 2/3/4：真实容器上跑出来的 curl 与断言（主镜像，两次启动两组环境变量）
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
+# 镜像：member-space-workbench:ci（commit 171d17b0bd20）
 
 $ curl -sS -D- http://127.0.0.1:18080/
 HTTP 200
@@ -10,9 +10,9 @@ connection: keep-alive
 content-length: 824
 content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.example.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 content-type: text/html; charset=utf-8
-date: Sun, 06 Dec 2026 03:28:29 GMT
-etag: "6b14d65d-338"
-last-modified: Sun, 06 Dec 2026 03:28:29 GMT
+date: Sun, 06 Dec 2026 03:35:12 GMT
+etag: "6b14d7f0-338"
+last-modified: Sun, 06 Dec 2026 03:35:12 GMT
 permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 server: nginx
@@ -25,7 +25,7 @@ x-frame-options: DENY
 ✓ A Referrer-Policy 正确 — strict-origin-when-cross-origin
 ✓ A 入口页 no-cache — no-cache, no-store, must-revalidate
 ✓ A gzip 已开启（配置项） — gzip on
-✓ A 能从 index.html 解析出入口脚本 — /assets/index-C_8OQOlG.js
+✓ A 能从 index.html 解析出入口脚本 — /assets/index-9SKfy520.js
 ✓ A 入口脚本 200 — status=200
 ✓ A 带哈希静态资源 immutable 长缓存 — public, max-age=31536000, immutable
 ✓ A SPA 深链回退到 index.html — status=200
@@ -37,9 +37,9 @@ connection: keep-alive
 content-length: 424
 content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.example.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 content-type: application/javascript; charset=utf-8
-date: Sun, 06 Dec 2026 03:28:29 GMT
-etag: "6b14d65d-1a8"
-last-modified: Sun, 06 Dec 2026 03:28:29 GMT
+date: Sun, 06 Dec 2026 03:35:12 GMT
+etag: "6b14d7f0-1a8"
+last-modified: Sun, 06 Dec 2026 03:35:12 GMT
 permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 server: nginx
@@ -48,7 +48,7 @@ x-frame-options: DENY
 /* 由 /usr/local/bin/entrypoint.sh 在容器启动时生成，请勿手工修改。
  * 只包含白名单内的运行时配置；白名单：APP_API_BASE / APP_BASE_PATH /
  * APP_IDLE_TIMEOUT_MINUTES / APP_TELEMETRY_ENABLED。
- * 生成时间：2026-12-06T03:28:29Z
+ * 生成时间：2026-12-06T03:35:12Z
  */
 window.__APP_CONFIG__ = Object.freeze({
   apiBase: "https://api.example.com/v1",
@@ -74,9 +74,9 @@ connection: keep-alive
 content-length: 422
 content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 content-type: application/javascript; charset=utf-8
-date: Sun, 06 Dec 2026 03:28:30 GMT
-etag: "6b14d65d-1a6"
-last-modified: Sun, 06 Dec 2026 03:28:29 GMT
+date: Sun, 06 Dec 2026 03:35:13 GMT
+etag: "6b14d7f1-1a6"
+last-modified: Sun, 06 Dec 2026 03:35:13 GMT
 permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 server: nginx
@@ -85,7 +85,7 @@ x-frame-options: DENY
 /* 由 /usr/local/bin/entrypoint.sh 在容器启动时生成，请勿手工修改。
  * 只包含白名单内的运行时配置；白名单：APP_API_BASE / APP_BASE_PATH /
  * APP_IDLE_TIMEOUT_MINUTES / APP_TELEMETRY_ENABLED。
- * 生成时间：2026-12-06T03:28:29Z
+ * 生成时间：2026-12-06T03:35:13Z
  */
 window.__APP_CONFIG__ = Object.freeze({
   apiBase: "/internal-api",
@@ -100,7 +100,7 @@ window.__APP_CONFIG__ = Object.freeze({
 ✓ B 挂载前缀 /workbench/ 可访问 — status=200
 ✓ B CSP connect-src 回到 self（无外部源） — default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 ✓ B CSP 不带上一环境的源 — 无残留
-✓ B 前缀下的静态资源可访问 — status=200 path=/workbench/assets/index-C_8OQOlG.js
+✓ B 前缀下的静态资源可访问 — status=200 path=/workbench/assets/index-9SKfy520.js
 $ curl -sS -D- http://127.0.0.1:18081/api/health
 HTTP 200
 cache-control: no-store
@@ -108,7 +108,7 @@ connection: keep-alive
 content-length: 31
 content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 content-type: application/json
-date: Sun, 06 Dec 2026 03:28:30 GMT
+date: Sun, 06 Dec 2026 03:35:13 GMT
 permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 server: nginx

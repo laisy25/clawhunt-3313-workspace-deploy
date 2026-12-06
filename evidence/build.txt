@@ -12,6 +12,6 @@ dist/index.html                   0.82 kB
 dist/assets/index-BWLhYYjH.css    3.23 kB
 dist/assets/index-CvOjRPlk.js     9.24 kB
 dist/assets/vendor-BdZgHC1P.js  141.61 kB
-✓ built in 474ms
+✓ built in 385ms
 
 exit code: 0

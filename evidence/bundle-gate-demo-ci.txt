@@ -1,12 +1,12 @@
 # CI 上的负向演示（验收 5）
-# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603370734
+# 运行：https://github.com/laisy25/clawhunt-3313-workspace-deploy/actions/runs/47603953165
 
 $ node scripts/check-bundle-size.mjs --dist "$tmp" --budget-kb 350
-首屏 JS 体积检查 · /tmp/tmp.NksHnrtbl9
+首屏 JS 体积检查 · /tmp/tmp.V7IBBW5YGr
   文件                              原始       gzip
-  assets/main.js                   1187.3 KB   898.3 KB
-  合计：1187.3 KB 原始 / 898.3 KB gzip
+  assets/main.js                   1187.3 KB   898.4 KB
+  合计：1187.3 KB 原始 / 898.4 KB gzip
   预算：350 KB gzip
-✗ 首屏 JS 体积超预算：898.3 KB > 350.0 KB（超出 548.3 KB）
+✗ 首屏 JS 体积超预算：898.4 KB > 350.0 KB（超出 548.4 KB）
   下一步：拆分路由级 chunk、检查是否误引入大依赖（图表/日程/富文本编辑器），或复核 manualChunks。
 exit code = 1
